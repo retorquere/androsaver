@@ -98,6 +98,8 @@ The easiest way to install on an Amazon Fire TV or Android TV device is via the 
    - `prodRelease` — no debug logging (mirrors the Stable APK)
 4. Build and install via `Run > Run 'app'` or `adb install`.
 
+The **Android CI/CD** workflow can also be run manually from `dev` or `master` to publish the corresponding APK release and move its tag. Manual runs do not update the Play Store branch or bundle.
+
 ## Setup
 
 ### Google Drive
