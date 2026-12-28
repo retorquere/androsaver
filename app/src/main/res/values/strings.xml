@@ -19,7 +19,7 @@
     <string name="photo_location_permission_denied">Location metadata access denied</string>
     <string name="share_failed">Could not share this photo. Check the network and try again.\nPress Down, OK or Back to close.</string>
     <string name="onedrive_app_link_title">QR Open in OneDrive</string>
-    <string name="onedrive_app_link_summary">Press Up three times quickly to show a QR code that opens the current OneDrive photo in the OneDrive app. Creates a view-only sharing link for each photo and requires re-authorizing OneDrive with Files.ReadWrite</string>
+    <string name="onedrive_app_link_summary">Press Up three times quickly to show a QR code that opens the current OneDrive photo in the OneDrive app. Creates a view-only sharing link for each photo</string>
     <string name="photo_sharing_title">QR Photo Download</string>
     <string name="photo_sharing_summary">Press Down to show or hide a QR code for sharing the current photo with a temporary local network link</string>
     <string name="photo_fit_enabled_title">Fit Photos to Screen</string>
@@ -76,7 +76,7 @@
     <string name="onedrive_authorize">Authorize with Microsoft</string>
     <string name="onedrive_authorized">✓ Authorized</string>
     <string name="onedrive_not_authorized">Not authorized — tap to set up</string>
-    <string name="onedrive_auth_failed">Failed to get device code. Check your Client ID and make sure Files.Read is enabled.</string>
+    <string name="onedrive_auth_failed">Failed to get device code. Check your Client ID and make sure Files.ReadWrite is enabled.</string>
 
     <!-- Dropbox setup -->
     <string name="dropbox_setup_title">Dropbox Setup</string>
