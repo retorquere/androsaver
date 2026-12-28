@@ -18,6 +18,8 @@
     <string name="photo_location_permission_granted">Location metadata access allowed</string>
     <string name="photo_location_permission_denied">Location metadata access denied</string>
     <string name="share_failed">Could not share this photo. Check the network and try again.\nPress Down, OK or Back to close.</string>
+    <string name="onedrive_app_link_title">QR Open in OneDrive</string>
+    <string name="onedrive_app_link_summary">Press Up to show a QR code that opens the current OneDrive photo in the OneDrive app. Creates a view-only sharing link for each photo and requires re-authorizing OneDrive with Files.ReadWrite</string>
     <string name="photo_sharing_title">QR Photo Download</string>
     <string name="photo_sharing_summary">Press Down to show or hide a QR code for sharing the current photo with a temporary local network link</string>
     <string name="photo_fit_enabled_title">Fit Photos to Screen</string>

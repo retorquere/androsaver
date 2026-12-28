@@ -6,7 +6,7 @@ data class ImageItem(
     val headers: Map<String, String> = emptyMap(),
     /** ExifInterface.ORIENTATION_* constant; 0 = unknown (let Glide handle it). */
     val orientation: Int = 0,
-    /** Graph metadata URL whose webUrl opens the item in the provider's app; null if unsupported. */
+    /** Graph createLink URL for a link the provider's app opens; null if unsupported. */
     val openUrl: String? = null
 )
 

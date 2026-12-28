@@ -186,7 +186,8 @@ class ScreensaverEngine(
             return true
         }
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && visualizerView == null) {
-            if (item?.openUrl != null && event.repeatCount == 0) showOpenLink(item)
+            if (item?.openUrl != null && event.repeatCount == 0 &&
+                Prefs.get(context).getBoolean(Prefs.ONEDRIVE_APP_LINK_ENABLED, false)) showOpenLink(item)
             return true
         }
         val vv = visualizerView
@@ -224,7 +225,7 @@ class ScreensaverEngine(
         binding.shareQr.visibility = View.GONE
         shareJob = scope.launch {
             try {
-                val bitmap = withContext(Dispatchers.IO) { PhotoShare.qrBitmap(PhotoShare.resolveWebUrl(item)) }
+                val bitmap = withContext(Dispatchers.IO) { PhotoShare.qrBitmap(PhotoShare.createShareLink(item)) }
                 binding.shareQr.setImageBitmap(bitmap)
                 binding.shareQr.visibility = View.VISIBLE
             } catch (e: CancellationException) {

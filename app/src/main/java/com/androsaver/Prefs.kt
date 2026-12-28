@@ -65,6 +65,7 @@ object Prefs {
     const val TRANSITION_EFFECT = "transition_effect"
     const val TRANSITION_SPEED = "transition_speed"
     const val PHOTO_SHARING_ENABLED = "photo_sharing_enabled"
+    const val ONEDRIVE_APP_LINK_ENABLED = "onedrive_app_link_enabled"
     const val PHOTO_FIT_ENABLED = "photo_fit_enabled"
 
     // Screensaver mode
