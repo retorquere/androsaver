@@ -75,6 +75,23 @@ class OneDriveSource internal constructor(
         }
     }
 
+    fun markViewed(id: String) {
+        OneDriveIndex(context).use { it.markViewed(id) }
+    }
+
+    fun nextUnviewed(count: Int, exclude: List<String>): List<ImageItem> {
+        val prefs = Prefs.get(context)
+        if (prefs.getString(Prefs.ONEDRIVE_REFRESH_TOKEN, null).isNullOrEmpty()) return emptyList()
+        val token = prefs.getString(Prefs.ONEDRIVE_ACCESS_TOKEN, null) ?: return emptyList()
+        return OneDriveIndex(context).use { index ->
+            val (drive, items) = index.randomUnviewed(
+                folderPath(), prefs.getBoolean(Prefs.ONEDRIVE_RECURSIVE, true),
+                prefs.getLong(Prefs.ONEDRIVE_AUTH_GENERATION, 0L), count, exclude
+            ) ?: return@use emptyList()
+            items.map { (id, name) -> imageItem(drive, id, name, token) }
+        }
+    }
+
     private fun folderPath() = Prefs.get(context).getString(Prefs.ONEDRIVE_FOLDER, "")?.trim()?.trim('/') ?: ""
 
     private suspend fun getIndexedImages(requireAccessToken: Boolean = false): List<ImageItem> {
@@ -160,6 +177,7 @@ class OneDriveSource internal constructor(
     }
 
     private fun imageItem(driveId: String, id: String, name: String, token: String) = ImageItem(
+        id = id,
         url = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}/content",
         name = name,
         headers = mapOf("Authorization" to "Bearer $token"),

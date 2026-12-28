@@ -9,23 +9,24 @@ import com.google.gson.JsonObject
 internal data class IndexedPhotoCount(val count: Int, val noNewPhotos: Boolean)
 
 internal class OneDriveIndex(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "onedrive-index.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "onedrive-index.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         db.execSQL(
             "CREATE TABLE items (id TEXT PRIMARY KEY, parent_id TEXT, name TEXT, " +
-                "is_folder INTEGER NOT NULL, is_image INTEGER NOT NULL, deleted INTEGER NOT NULL)"
+                "is_folder INTEGER NOT NULL, is_image INTEGER NOT NULL, deleted INTEGER NOT NULL, " +
+                "viewed INTEGER NOT NULL DEFAULT 0)"
         )
         db.execSQL("CREATE INDEX items_parent ON items(parent_id)")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion == 1 && newVersion == 2) {
-            db.execSQL("DROP TABLE IF EXISTS pool")
-        } else {
+        if (oldVersion !in 1..2 || newVersion != 3) {
             error("Unsupported OneDrive index upgrade from $oldVersion to $newVersion")
         }
+        if (oldVersion == 1) db.execSQL("DROP TABLE IF EXISTS pool")
+        db.execSQL("ALTER TABLE items ADD COLUMN viewed INTEGER NOT NULL DEFAULT 0")
     }
 
     fun state(key: String): String? =
@@ -165,7 +166,9 @@ internal class OneDriveIndex(context: Context) :
                     put("is_image", if (isImage) 1 else 0)
                     put("deleted", 0)
                 }
-                db.replaceOrThrow("items", null, values)
+                if (db.insertWithOnConflict("items", null, values, SQLiteDatabase.CONFLICT_IGNORE) == -1L) {
+                    db.update("items", values, "id = ?", arrayOf(id))
+                }
             }
             if (next != null) {
                 setState(db, "next", next)
@@ -174,6 +177,50 @@ internal class OneDriveIndex(context: Context) :
                 setState(db, "delta", requireNotNull(delta))
             }
             db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun markViewed(id: String) {
+        writableDatabase.execSQL("UPDATE items SET viewed = 1 WHERE id = ?", arrayOf(id))
+    }
+
+    /**
+     * Random unviewed images, excluding [exclude]. When none are left every image is flagged
+     * unviewed again, which starts a new cycle.
+     */
+    fun randomUnviewed(
+        folderPath: String, recursive: Boolean, authGeneration: Long, count: Int, exclude: List<String>
+    ): Pair<String, List<Pair<String, String>>>? {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            if (state("folder_path") != folderPath ||
+                (state("auth_generation") ?: "0") != authGeneration.toString()) return null
+            val drive = state("drive") ?: return null
+            val folder = state("folder") ?: return null
+            fun query(): List<Pair<String, String>> {
+                val result = mutableListOf<Pair<String, String>>()
+                val notExcluded = if (exclude.isEmpty()) "" else
+                    " AND items.id NOT IN (${exclude.joinToString(",") { "?" }})"
+                db.rawQuery(
+                    "${folderTree(recursive)} SELECT items.id, items.name FROM items " +
+                        "JOIN tree ON items.parent_id = tree.id WHERE items.is_image = 1 AND items.deleted = 0 " +
+                        "AND items.viewed = 0$notExcluded ORDER BY RANDOM() LIMIT ?",
+                    (listOf(folder) + exclude + count.toString()).toTypedArray()
+                ).use { cursor ->
+                    while (cursor.moveToNext()) result.add(cursor.getString(0) to (cursor.getString(1) ?: ""))
+                }
+                return result
+            }
+            var result = query()
+            if (result.isEmpty()) {
+                db.execSQL("UPDATE items SET viewed = 0")
+                result = query()
+            }
+            db.setTransactionSuccessful()
+            return drive to result
         } finally {
             db.endTransaction()
         }

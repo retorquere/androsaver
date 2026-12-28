@@ -2,6 +2,8 @@ package com.androsaver.source
 
 data class ImageItem(
     val url: String,
+    /** Provider-specific item ID, when the provider tracks viewed state. */
+    val id: String? = null,
     val name: String = "",
     val headers: Map<String, String> = emptyMap(),
     /** ExifInterface.ORIENTATION_* constant; 0 = unknown (let Glide handle it). */
