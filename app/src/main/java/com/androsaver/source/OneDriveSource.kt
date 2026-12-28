@@ -162,7 +162,8 @@ class OneDriveSource internal constructor(
     private fun imageItem(driveId: String, id: String, name: String, token: String) = ImageItem(
         url = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}/content",
         name = name,
-        headers = mapOf("Authorization" to "Bearer $token")
+        headers = mapOf("Authorization" to "Bearer $token"),
+        openUrl = "https://onedrive.live.com/?id=${URLEncoder.encode(id, "UTF-8")}&cid=${URLEncoder.encode(driveId.lowercase(), "UTF-8")}"
     )
 
     private fun encodePathSegment(value: String) =

@@ -73,15 +73,19 @@ internal object PhotoShare {
         )
         try {
             val url = server.open()
-            val matrix = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 600, 600)
-            val pixels = IntArray(matrix.width * matrix.height) { i ->
-                if (matrix[i % matrix.width, i / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-            }
-            return server to Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
+            return server to qrBitmap(url)
         } catch (e: Exception) {
             server.close()
             throw e
         }
+    }
+
+    fun qrBitmap(url: String): Bitmap {
+        val matrix = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 600, 600)
+        val pixels = IntArray(matrix.width * matrix.height) { i ->
+            if (matrix[i % matrix.width, i / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        }
+        return Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
     }
 
     private fun localAddress(context: Context): String {
