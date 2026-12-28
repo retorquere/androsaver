@@ -163,7 +163,7 @@ class OneDriveSource internal constructor(
         url = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}/content",
         name = name,
         headers = mapOf("Authorization" to "Bearer $token"),
-        openUrl = "https://onedrive.live.com/?id=${URLEncoder.encode(id, "UTF-8")}&cid=${URLEncoder.encode(driveId.lowercase(), "UTF-8")}"
+        openUrl = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}?select=webUrl"
     )
 
     private fun encodePathSegment(value: String) =

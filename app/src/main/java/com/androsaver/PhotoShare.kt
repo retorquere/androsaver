@@ -80,6 +80,16 @@ internal object PhotoShare {
         }
     }
 
+    suspend fun resolveWebUrl(item: ImageItem): String = withContext(Dispatchers.IO) {
+        val request = okhttp3.Request.Builder().url(item.openUrl!!).apply {
+            item.headers.forEach { (key, value) -> header(key, value) }
+        }.build()
+        okhttp3.OkHttpClient().newCall(request).execute().use { response ->
+            check(response.isSuccessful) { "Graph returned ${response.code}" }
+            org.json.JSONObject(response.body!!.string()).getString("webUrl")
+        }
+    }
+
     fun qrBitmap(url: String): Bitmap {
         val matrix = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 600, 600)
         val pixels = IntArray(matrix.width * matrix.height) { i ->
