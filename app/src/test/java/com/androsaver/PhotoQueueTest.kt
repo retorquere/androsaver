@@ -48,4 +48,20 @@ class PhotoQueueTest {
         assertNull(queue.previous())
         assertEquals(emptyList<Int>(), queue.upcoming)
     }
+
+    @Test
+    fun skipsShownPhotosAndResetsOnceEverythingWasShown() {
+        val shown = mutableSetOf<Int>()
+        var resets = 0
+        val queue = PhotoQueue<Int>({ it in shown }, { shown.clear(); resets++ })
+        shown.addAll(listOf(0, 1, 2))
+        queue.updatePool((0..29).toList())
+        assertEquals((3..12).toList(), queue.upcoming)
+        assertEquals(0, resets)
+
+        shown.addAll(0..29)
+        queue.updatePool((0..29).toList())
+        assertEquals(1, resets)
+        assertEquals(10, queue.upcoming.size)
+    }
 }

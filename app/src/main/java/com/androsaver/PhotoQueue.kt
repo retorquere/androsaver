@@ -1,6 +1,9 @@
 package com.androsaver
 
-internal class PhotoQueue<T> {
+internal class PhotoQueue<T>(
+    private val isShown: (T) -> Boolean = { false },
+    private val onAllShown: () -> Unit = {}
+) {
     companion object {
         private const val LOOKAHEAD = 10
     }
@@ -37,8 +40,22 @@ internal class PhotoQueue<T> {
 
     private fun fill() {
         while (pending.size < LOOKAHEAD && pool.isNotEmpty()) {
-            pending.addLast(pool[poolIndex])
-            poolIndex = (poolIndex + 1) % pool.size
+            val index = nextUnshownIndex() ?: run {
+                onAllShown()
+                nextUnshownIndex() ?: poolIndex
+            }
+            pending.addLast(pool[index])
+            poolIndex = (index + 1) % pool.size
         }
+    }
+
+    // Scans one lap of the pool for a photo that is neither shown yet nor already queued.
+    private fun nextUnshownIndex(): Int? {
+        for (offset in pool.indices) {
+            val index = (poolIndex + offset) % pool.size
+            val item = pool[index]
+            if (!isShown(item) && item !in pending) return index
+        }
+        return null
     }
 }

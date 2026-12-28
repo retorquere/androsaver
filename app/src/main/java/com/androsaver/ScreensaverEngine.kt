@@ -90,7 +90,8 @@ class ScreensaverEngine(
     private val glide = Glide.with(context)
     private var startedAt = 0L
     private val imageItems = mutableListOf<ImageItem>()
-    private val photoQueue = PhotoQueue<ImageItem>()
+    private val shownPhotos = ShownPhotos(context)
+    private val photoQueue = PhotoQueue<ImageItem>({ shownPhotos.contains(it.url) }, shownPhotos::clear)
     private var displayedItem: ImageItem? = null
     private var imageGeneration = 0
     private var shareActive = false
@@ -771,6 +772,7 @@ class ScreensaverEngine(
                         Log.d(TAG, "First photo displayed in ${SystemClock.elapsedRealtime() - startedAt} ms")
                     }
                     displayedItem = item
+                    shownPhotos.add(item.url)
                     activeView = if (incoming === binding.imageView1) 1 else 2
                     consecutiveLoadFailures = 0
                     kenBurnsAnimators[incoming]?.cancel()
