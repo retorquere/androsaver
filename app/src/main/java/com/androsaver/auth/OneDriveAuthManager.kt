@@ -20,9 +20,10 @@ class OneDriveAuthManager(private val context: Context) {
         val prefs = com.androsaver.Prefs.get(context)
         val clientId = prefs.getString(Prefs.ONEDRIVE_CLIENT_ID, null) ?: return@withContext null
 
+        val scope = if (prefs.getBoolean(Prefs.ONEDRIVE_APP_LINK_ENABLED, false)) "Files.ReadWrite" else "Files.Read"
         val body = FormBody.Builder()
             .add("client_id", clientId)
-            .add("scope", "Files.Read offline_access")
+            .add("scope", "$scope offline_access")
             .build()
 
         try {

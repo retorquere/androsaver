@@ -23,6 +23,7 @@ Use `Prefs.<CONSTANT>` everywhere — never raw strings.
 | `KEN_BURNS_ENABLED` | `ken_burns_enabled` | SwitchPreference | `true` |
 | `PHOTO_FIT_ENABLED` | `photo_fit_enabled` | SwitchPreference | `false` |
 | `PHOTO_SHARING_ENABLED` | `photo_sharing_enabled` | SwitchPreference | `false` |
+| `ONEDRIVE_APP_LINK_ENABLED` | `onedrive_app_link_enabled` | SwitchPreference | `false` |
 | `VIZ_OVERLAY_ENABLED` | `viz_overlay_on_slideshow` | SwitchPreference | `false` |
 | `VIZ_OVERLAY_OPACITY` | `viz_overlay_opacity` | ListPreference | `0.3` |
 

@@ -17,6 +17,8 @@ import com.bumptech.glide.load.model.LazyHeaders
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.Dispatchers
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.Inet4Address
@@ -80,13 +82,15 @@ internal object PhotoShare {
         }
     }
 
-    suspend fun resolveWebUrl(item: ImageItem): String = withContext(Dispatchers.IO) {
-        val request = okhttp3.Request.Builder().url(item.openUrl!!).apply {
-            item.headers.forEach { (key, value) -> header(key, value) }
-        }.build()
+    // Only sharing links (1drv.ms) open in the OneDrive app; this needs Files.ReadWrite.
+    suspend fun createShareLink(item: ImageItem): String = withContext(Dispatchers.IO) {
+        val request = okhttp3.Request.Builder().url(item.openUrl!!)
+            .post("""{"type":"view"}""".toRequestBody("application/json".toMediaType()))
+            .apply { item.headers.forEach { (key, value) -> header(key, value) } }
+            .build()
         okhttp3.OkHttpClient().newCall(request).execute().use { response ->
             check(response.isSuccessful) { "Graph returned ${response.code}" }
-            org.json.JSONObject(response.body!!.string()).getString("webUrl")
+            org.json.JSONObject(response.body!!.string()).getJSONObject("link").getString("webUrl")
         }
     }
 

@@ -163,7 +163,7 @@ class OneDriveSource internal constructor(
         url = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}/content",
         name = name,
         headers = mapOf("Authorization" to "Bearer $token"),
-        openUrl = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}?select=webUrl"
+        openUrl = "$GRAPH_ROOT/drives/${encodePathSegment(driveId)}/items/${encodePathSegment(id)}/createLink"
     )
 
     private fun encodePathSegment(value: String) =
@@ -182,7 +182,6 @@ class OneDriveSource internal constructor(
             .add("client_id", clientId)
             .add("refresh_token", refreshToken)
             .add("grant_type", "refresh_token")
-            .add("scope", "Files.Read offline_access")
             .build()
 
         try {
