@@ -139,7 +139,7 @@ Microsoft's device auth flow works without a browser redirect, making it ideal f
 10. On any other device, visit the URL and enter the code.
 11. Return to Settings and enable the **OneDrive** toggle.
 
-Optional: enable **QR Open in OneDrive** to press Up and get a QR code that opens the current photo in the OneDrive app. This creates a view-only sharing link per photo and needs the `Files.ReadWrite` permission on your app registration; enable it before step 9 (or re-authorize afterwards).
+Optional: enable **QR Open in OneDrive** to press Up three times quickly and get a QR code that opens the current photo in the OneDrive app. This creates a view-only sharing link per photo and needs the `Files.ReadWrite` permission on your app registration; enable it before step 9 (or re-authorize afterwards).
 
 An existing OneDrive index is used at startup without waiting for an index refresh. The index is updated periodically in the background; the first load or a changed folder still needs an initial refresh.
 

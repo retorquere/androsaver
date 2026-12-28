@@ -64,6 +64,7 @@ class ScreensaverEngine(
 ) {
     companion object {
         private const val TAG = "ScreensaverEngine"
+        private const val TRIPLE_UP_WINDOW_MS = 600L
         // Refresh image URLs 5 minutes before the Synology DSM session expires (~30 min).
         private const val IMAGE_REFRESH_INTERVAL_MS = 25 * 60 * 1000L
         // Genre → preferred visualizer mode names (ordered by priority).
@@ -93,6 +94,8 @@ class ScreensaverEngine(
     private var displayedItem: ImageItem? = null
     private var imageGeneration = 0
     private var shareActive = false
+    private var upPresses = 0
+    private var lastUpPress = 0L
     private var shareJob: Job? = null
     private var photoDetailsJob: Job? = null
     private var shareServer: PhotoDownloadServer? = null
@@ -187,7 +190,7 @@ class ScreensaverEngine(
         }
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && visualizerView == null) {
             if (item?.openUrl != null && event.repeatCount == 0 &&
-                Prefs.get(context).getBoolean(Prefs.ONEDRIVE_APP_LINK_ENABLED, false)) showOpenLink(item)
+                Prefs.get(context).getBoolean(Prefs.ONEDRIVE_APP_LINK_ENABLED, false) && isTripleUp()) showOpenLink(item)
             return true
         }
         val vv = visualizerView
@@ -208,6 +211,15 @@ class ScreensaverEngine(
         } else {
             onRequestFinish()
         }
+        return true
+    }
+
+    private fun isTripleUp(): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        upPresses = if (now - lastUpPress <= TRIPLE_UP_WINDOW_MS) upPresses + 1 else 1
+        lastUpPress = now
+        if (upPresses < 3) return false
+        upPresses = 0
         return true
     }
 
