@@ -166,9 +166,7 @@ internal class OneDriveIndex(context: Context) :
                     put("is_image", if (isImage) 1 else 0)
                     put("deleted", 0)
                 }
-                if (db.insertWithOnConflict("items", null, values, SQLiteDatabase.CONFLICT_IGNORE) == -1L) {
-                    db.update("items", values, "id = ?", arrayOf(id))
-                }
+                db.replaceOrThrow("items", null, values)
             }
             if (next != null) {
                 setState(db, "next", next)

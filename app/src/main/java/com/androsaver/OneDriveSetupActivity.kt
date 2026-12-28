@@ -39,6 +39,9 @@ class OneDriveSetupActivity : AppCompatActivity() {
             Prefs.get(this).edit().putBoolean(Prefs.ONEDRIVE_RECURSIVE, checked).apply()
             updateIndexCount()
         }
+        binding.appLinkSwitch.setOnCheckedChangeListener { _, checked ->
+            Prefs.get(this).edit().putBoolean(Prefs.ONEDRIVE_APP_LINK_ENABLED, checked).apply()
+        }
         binding.authorizeButton.setOnClickListener { saveAndAuthorize() }
         binding.revokeButton.setOnClickListener { revokeAuth() }
         binding.refreshIndexButton.setOnClickListener { refreshIndex() }
@@ -64,6 +67,7 @@ class OneDriveSetupActivity : AppCompatActivity() {
         binding.clientIdEdit.setText(prefs.getString(Prefs.ONEDRIVE_CLIENT_ID, ""))
         binding.folderEdit.setText(prefs.getString(Prefs.ONEDRIVE_FOLDER, ""))
         binding.recursiveSwitch.isChecked = prefs.getBoolean(Prefs.ONEDRIVE_RECURSIVE, true)
+        binding.appLinkSwitch.isChecked = prefs.getBoolean(Prefs.ONEDRIVE_APP_LINK_ENABLED, false)
     }
 
     private fun saveAndAuthorize() {
