@@ -5,7 +5,9 @@ data class ImageItem(
     val name: String = "",
     val headers: Map<String, String> = emptyMap(),
     /** ExifInterface.ORIENTATION_* constant; 0 = unknown (let Glide handle it). */
-    val orientation: Int = 0
+    val orientation: Int = 0,
+    /** Link that opens the item in its provider's own app; null if unsupported. */
+    val openUrl: String? = null
 )
 
 interface ImageSource {
