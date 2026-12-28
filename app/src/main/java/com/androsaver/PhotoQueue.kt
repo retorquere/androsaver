@@ -11,6 +11,12 @@ internal class PhotoQueue<T> {
     private var position = -1
     private val pending = ArrayDeque<T>()
 
+    /**
+     * When set, the queue is replenished from this instead of the pool: it receives the number of
+     * photos wanted and the already queued ones to exclude, and returns random unviewed photos.
+     */
+    var replenish: ((Int, List<T>) -> List<T>)? = null
+
     internal val upcoming: List<T>
         get() = history.drop(position + 1) + pending
 
@@ -36,6 +42,15 @@ internal class PhotoQueue<T> {
     }
 
     private fun fill() {
+        replenish?.let { source ->
+            while (pending.size < LOOKAHEAD) {
+                // The latest history entries may not have been displayed (and flagged viewed) yet.
+                val batch = source(LOOKAHEAD - pending.size, pending.toList() + history.takeLast(2))
+                if (batch.isEmpty()) return
+                pending.addAll(batch)
+            }
+            return
+        }
         while (pending.size < LOOKAHEAD && pool.isNotEmpty()) {
             pending.addLast(pool[poolIndex])
             poolIndex = (poolIndex + 1) % pool.size

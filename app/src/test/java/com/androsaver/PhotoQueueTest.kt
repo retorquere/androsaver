@@ -48,4 +48,20 @@ class PhotoQueueTest {
         assertNull(queue.previous())
         assertEquals(emptyList<Int>(), queue.upcoming)
     }
+
+    @Test
+    fun replenishesFromSourceExcludingQueuedAndRecentPhotos() {
+        val queue = PhotoQueue<Int>()
+        var next = 0
+        val excluded = mutableListOf<List<Int>>()
+        queue.replenish = { count, exclude ->
+            excluded.add(exclude)
+            List(count) { next++ }
+        }
+        queue.updatePool(emptyList())
+        assertEquals((0..9).toList(), queue.upcoming)
+        assertEquals(0, queue.next())
+        assertEquals((1..10).toList(), queue.upcoming)
+        assertEquals((1..9).toList() + 0, excluded.last())
+    }
 }

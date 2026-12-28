@@ -91,6 +91,7 @@ class ScreensaverEngine(
     private var startedAt = 0L
     private val imageItems = mutableListOf<ImageItem>()
     private val photoQueue = PhotoQueue<ImageItem>()
+    private var viewedTracker: OneDriveSource? = null
     private var displayedItem: ImageItem? = null
     private var imageGeneration = 0
     private var shareActive = false
@@ -557,6 +558,11 @@ class ScreensaverEngine(
 
         scope.launch {
             val oneDrive = sources.filterIsInstance<OneDriveSource>().firstOrNull()
+            // With OneDrive as the only source the queue is drawn from the index's unviewed photos.
+            viewedTracker = oneDrive.takeIf { sources.size == 1 }
+            photoQueue.replenish = viewedTracker?.let { od ->
+                { count, queued -> od.nextUnviewed(count, queued.mapNotNull { it.id }) }
+            }
             val cacheStarted = SystemClock.elapsedRealtime()
             val cachedOneDrive = try {
                 oneDrive?.getCachedImageUrls().orEmpty()
@@ -771,6 +777,13 @@ class ScreensaverEngine(
                         Log.d(TAG, "First photo displayed in ${SystemClock.elapsedRealtime() - startedAt} ms")
                     }
                     displayedItem = item
+                    item.id?.let { id ->
+                        try {
+                            viewedTracker?.markViewed(id)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to flag photo as viewed", e)
+                        }
+                    }
                     activeView = if (incoming === binding.imageView1) 1 else 2
                     consecutiveLoadFailures = 0
                     kenBurnsAnimators[incoming]?.cancel()
