@@ -186,8 +186,7 @@ class ScreensaverEngine(
             return true
         }
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && visualizerView == null) {
-            val link = item?.openUrl
-            if (link != null && event.repeatCount == 0) showOpenLink(link)
+            if (item?.openUrl != null && event.repeatCount == 0) showOpenLink(item)
             return true
         }
         val vv = visualizerView
@@ -214,7 +213,7 @@ class ScreensaverEngine(
     private fun isSelectKey(keyCode: Int) = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
         keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
 
-    private fun showOpenLink(url: String) {
+    private fun showOpenLink(item: ImageItem) {
         shareActive = true
         imageGeneration++
         clearPendingImage()
@@ -222,15 +221,21 @@ class ScreensaverEngine(
         retryRunnable?.let(handler::removeCallbacks)
         binding.shareOverlay.bringToFront()
         binding.shareText.visibility = View.GONE
-        try {
-            binding.shareQr.setImageBitmap(PhotoShare.qrBitmap(url))
-            binding.shareQr.visibility = View.VISIBLE
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to create link QR", e)
-            binding.shareText.setText(R.string.share_failed)
-            binding.shareText.visibility = View.VISIBLE
+        binding.shareQr.visibility = View.GONE
+        shareJob = scope.launch {
+            try {
+                val bitmap = withContext(Dispatchers.IO) { PhotoShare.qrBitmap(PhotoShare.resolveWebUrl(item)) }
+                binding.shareQr.setImageBitmap(bitmap)
+                binding.shareQr.visibility = View.VISIBLE
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to create link QR", e)
+                binding.shareText.setText(R.string.share_failed)
+                binding.shareText.visibility = View.VISIBLE
+            }
+            binding.shareOverlay.visibility = View.VISIBLE
         }
-        binding.shareOverlay.visibility = View.VISIBLE
         val expiry = Runnable { closeShare() }
         shareExpiry = expiry
         handler.postDelayed(expiry, 120_000L)
