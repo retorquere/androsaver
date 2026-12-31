@@ -398,6 +398,14 @@
 
 ### Fixed
 
+- 2026-12-31: Photos shown from the offline cache lost their OneDrive
+  Graph endpoints, so QR Open and QR Download were unavailable for them
+  and their requests went out without a token. The cache manifest now
+  keeps the stable Graph endpoints (not tokens or short-lived URLs), and
+  cached QR requests obtain a fresh token at use.
+- 2026-12-31: Long-press OK handling checked the session mode after the
+  QR keys; the original order is restored so behavior is unchanged when
+  the QR options are off.
 - 2026-12-31: The QR Download code was drawn in a 120dp box in the
   corner. The long preauthenticated download URL packed its modules so
   tightly that a phone camera could not read it. The download QR now sits
